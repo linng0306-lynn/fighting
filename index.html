@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>你的小说感人设测试</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-indigo-50 min-h-screen">
+    <div id="app" class="max-w-xl mx-auto p-6">
+        <!-- 首页 -->
+        <div id="home-view" class="text-center mt-20">
+            <h1 class="text-4xl font-bold mb-6 text-indigo-900">你的小说感人设是什么？</h1>
+            <p class="text-gray-600 mb-8">测测你在三次元世界里，对应哪种小说角色原型？</p>
+            <button onclick="startQuiz()" class="w-full bg-indigo-600 text-white py-4 rounded-xl font-bold text-lg hover:bg-indigo-700 transition">开始测试</button>
+        </div>
+
+        <!-- 测试页 -->
+        <div id="quiz-view" class="hidden">
+            <div id="progress" class="text-sm text-gray-500 mb-4 text-center"></div>
+            <div id="quiz-container" class="bg-white p-6 rounded-2xl shadow-sm"></div>
+        </div>
+
+        <!-- 结果页 -->
+        <div id="result-view" class="hidden text-center mt-10">
+            <h2 class="text-2xl font-bold mb-4">你的测试结果：</h2>
+            <div id="result-content" class="bg-white p-8 rounded-2xl shadow-md border-2 border-indigo-200"></div>
+            <button onclick="location.reload()" class="mt-8 bg-gray-200 py-3 px-6 rounded-lg text-gray-700">重新测试</button>
+        </div>
+    </div>
+
+    <script>
+        const QUESTIONS = [
+            {
+                "id": 1,
+                "question": "面对突发状况，你的第一反应是：",
+                "options_list": [
+                    {"label": "A", "text": "立即出手解决", "personas": ["霸总", "小太阳"]},
+                    {"label": "B", "text": "先观察局势", "personas": ["清冷佛子", "禁欲系"]},
+                    {"label": "C", "text": "安慰身边人", "personas": ["师长", "白月光"]},
+                    {"label": "D", "text": "想办法活跃气氛", "personas": ["小师妹", "小太阳"]}
+                ]
+            },
+            {
+                "id": 2,
+                "question": "团队意见不合时，你会：",
+                "options_list": [
+                    {"label": "A", "text": "直接拍板决定", "personas": ["霸总", "霸总"]},
+                    {"label": "B", "text": "倾听后给出建议", "personas": ["师长", "白月光"]},
+                    {"label": "C", "text": "用幽默化解", "personas": ["小师妹", "小太阳"]},
+                    {"label": "D", "text": "保持沉默观察", "personas": ["清冷佛子", "禁欲系"]}
+                ]
+            },
+            {
+                "id": 3,
+                "question": "别人向你倾诉时，你：",
+                "options_list": [
+                    {"label": "A", "text": "给出解决方案", "personas": ["霸总", "师长"]},
+                    {"label": "B", "text": "安静陪伴倾听", "personas": ["白月光", "清冷佛子"]},
+                    {"label": "C", "text": "分享搞笑经历", "personas": ["小师妹", "小太阳"]},
+                    {"label": "D", "text": "理性分析问题", "personas": ["禁欲系"]}
+                ]
+            },
+            {
+                "id": 4,
+                "question": "周末你更想：",
+                "options_list": [
+                    {"label": "A", "text": "规划下周工作", "personas": ["霸总", "师长"]},
+                    {"label": "B", "text": "宅家看书充电", "personas": ["清冷佛子", "禁欲系"]},
+                    {"label": "C", "text": "约朋友出去玩", "personas": ["小师妹", "小太阳"]},
+                    {"label": "D", "text": "整理房间冥想", "personas": ["白月光"]}
+                ]
+            },
+            {
+                "id": 5,
+                "question": "面对喜欢的人，你：",
+                "options_list": [
+                    {"label": "A", "text": "主动创造独处机会", "personas": ["霸总", "霸总", "病娇"]},
+                    {"label": "B", "text": "默默关注照顾", "personas": ["师长", "白月光"]},
+                    {"label": "C", "text": "经常发消息逗乐", "personas": ["小师妹", "小太阳"]},
+                    {"label": "D", "text": "保持距离克制", "personas": ["清冷佛子", "禁欲系"]}
+                ]
+            },
+            {
+                "id": 6,
+                "question": "工作压力大时，你：",
+                "options_list": [
+                    {"label": "A", "text": "加倍努力完成", "personas": ["霸总", "师长"]},
+                    {"label": "B", "text": "找人倾诉", "personas": ["小师妹", "小太阳"]},
+                    {"label": "C", "text": "独自消化", "personas": ["清冷佛子", "禁欲系", "白月光"]},
+                    {"label": "D", "text": "情绪化爆发", "personas": ["病娇", "病娇"]}
+                ]
+            },
+            {
+                "id": 7,
+                "question": "你更擅长：",
+                "options_list": [
+                    {"label": "A", "text": "带领团队", "personas": ["霸总", "师长"]},
+                    {"label": "B", "text": "独当一面", "personas": ["禁欲系", "清冷佛子"]},
+                    {"label": "C", "text": "活跃气氛", "personas": ["小师妹", "小太阳"]},
+                    {"label": "D", "text": "安抚情绪", "personas": ["白月光"]}
+                ]
+            },
+            {
+                "id": 8,
+                "question": "朋友迟到半小时，你：",
+                "options_list": [
+                    {"label": "A", "text": "打电话催促", "personas": ["霸总"]},
+                    {"label": "B", "text": "耐心等待", "personas": ["师长", "白月光"]},
+                    {"label": "C", "text": "拍搞笑视频等", "personas": ["小师妹", "小太阳"]},
+                    {"label": "D", "text": "安静看书", "personas": ["清冷佛子", "禁欲系"]}
+                ]
+            },
+            {
+                "id": 9,
+                "question": "收到礼物时，你：",
+                "options_list": [
+                    {"label": "A", "text": "立即回礼", "personas": ["霸总", "师长"]},
+                    {"label": "B", "text": "真诚感谢", "personas": ["白月光"]},
+                    {"label": "C", "text": "兴奋展示朋友圈", "personas": ["小师妹", "小太阳"]},
+                    {"label": "D", "text": "低调收藏", "personas": ["清冷佛子", "禁欲系"]}
+                ]
+            },
+            {
+                "id": 10,
+                "question": "旅行时你喜欢：",
+                "options_list": [
+                    {"label": "A", "text": "制定详细行程", "personas": ["霸总", "师长"]},
+                    {"label": "B", "text": "随性探索", "personas": ["小师妹", "小太阳"]},
+                    {"label": "C", "text": "研究当地文化", "personas": ["清冷佛子", "禁欲系"]},
+                    {"label": "D", "text": "享受宁静", "personas": ["白月光"]}
+                ]
+            },
+            {
+                "id": 11,
+                "question": "别人误解你时：",
+                "options_list": [
+                    {"label": "A", "text": "直接解释澄清", "personas": ["霸总"]},
+                    {"label": "B", "text": "不予解释", "personas": ["清冷佛子", "禁欲系"]},
+                    {"label": "C", "text": "用幽默化解", "personas": ["小师妹", "小太阳"]},
+                    {"label": "D", "text": "耐心沟通", "personas": ["师长", "白月光"]}
+                ]
+            },
+            {
+                "id": 12,
+                "question": "你处理感情的方式：",
+                "options_list": [
+                    {"label": "A", "text": "主动争取", "personas": ["霸总", "霸总", "病娇"]},
+                    {"label": "B", "text": "慢慢靠近", "personas": ["师长", "白月光"]},
+                    {"label": "C", "text": "轻松相处", "personas": ["小师妹", "小太阳"]},
+                    {"label": "D", "text": "克制隐藏", "personas": ["清冷佛子", "禁欲系"]}
+                ]
+            },
+            {
+                "id": 13,
+                "question": "deadline很紧时：",
+                "options_list": [
+                    {"label": "A", "text": "通宵赶工", "personas": ["霸总", "师长"]},
+                    {"label": "B", "text": "高效规划", "personas": ["禁欲系"]},
+                    {"label": "C", "text": "找人帮忙", "personas": ["小师妹", "小太阳"]},
+                    {"label": "D", "text": "冷静分析", "personas": ["清冷佛子", "白月光"]}
+                ]
+            },
+            {
+                "id": 14,
+                "question": "你更喜欢别人形容你是：",
+                "options_list": [
+                    {"label": "A", "text": "靠谱", "personas": ["师长", "白月光"]},
+                    {"label": "B", "text": "有趣", "personas": ["小师妹", "小太阳"]},
+                    {"label": "C", "text": "强大", "personas": ["霸总"]},
+                    {"label": "D", "text": "神秘", "personas": ["清冷佛子", "禁欲系"]}
+                ]
+            },
+            {
+                "id": 15,
+                "question": "聚会中你：",
+                "options_list": [
+                    {"label": "A", "text": "掌控节奏", "personas": ["霸总"]},
+                    {"label": "B", "text": "安静角落", "personas": ["清冷佛子", "禁欲系"]},
+                    {"label": "C", "text": "带动气氛", "personas": ["小师妹", "小太阳"]},
+                    {"label": "D", "text": "照顾每个人", "personas": ["师长", "白月光"]}
+                ]
+            },
+            {
+                "id": 16,
+                "question": "面对失败：",
+                "options_list": [
+                    {"label": "A", "text": "立即想对策", "personas": ["霸总", "师长"]},
+                    {"label": "B", "text": "自我反思", "personas": ["禁欲系", "清冷佛子"]},
+                    {"label": "C", "text": "找朋友倾诉", "personas": ["小师妹", "小太阳"]},
+                    {"label": "D", "text": "需要时间平复", "personas": ["白月光", "病娇"]}
+                ]
+            },
+            {
+                "id": 17,
+                "question": "你处理冲突的方式：",
+                "options_list": [
+                    {"label": "A", "text": "直接摊牌", "personas": ["霸总", "霸总"]},
+                    {"label": "B", "text": "调解协调", "personas": ["师长", "白月光"]},
+                    {"label": "C", "text": "用玩笑化解", "personas": ["小师妹", "小太阳"]},
+                    {"label": "D", "text": "冷处理", "personas": ["清冷佛子", "禁欲系"]}
+                ]
+            },
+            {
+                "id": 18,
+                "question": "你最珍视的关系特点：",
+                "options_list": [
+                    {"label": "A", "text": "忠诚", "personas": ["霸总", "师长"]},
+                    {"label": "B", "text": "纯粹", "personas": ["白月光"]},
+                    {"label": "C", "text": "欢乐", "personas": ["小师妹", "小太阳"]},
+                    {"label": "D", "text": "克制", "personas": ["清冷佛子", "禁欲系"]}
+                ]
+            }
+        ];
+
+        const RESULT_TEXT = {
+            "霸总": "霸道强势的霸总<br>你是人群中的王者，习惯掌控节奏。<br>金句：我不一定会说，但我会直接做。",
+            "师长": "稳重靠谱的师长<br>你是所有人的定海神针。<br>金句：有我在，你放心。",
+            "小师妹": "俏皮可爱的小师妹<br>你是行走的开心果。<br>金句：不开心？来抱抱就好了！",
+            "清冷佛子": "京圈清冷佛子<br>你是自带距离感的清醒者。<br>金句：不争不抢，但自有立场。",
+            "小太阳": "精力十足乐观小太阳<br>你是自带聚光灯的存在。<br>金句：我先发光，事情总有办法。",
+            "白月光": "温柔治愈白月光<br>你是所有人心中的那道光。<br>金句：你开心，我就开心。",
+            "禁欲系": "高冷克制禁欲系<br>你是行走的荷尔蒙冰山。<br>金句：我想要的，一定会得到。",
+            "病娇": "病娇偏执型<br>你是爱到深处会黑化的危险分子。<br>金句：全世界都可以没有，唯独你不行。"
+        };
+
+        let currentIdx = 0;
+        let scores = {};
+
+        function startQuiz() {
+            document.getElementById('home-view').classList.add('hidden');
+            document.getElementById('quiz-view').classList.remove('hidden');
+            render();
+        }
+
+        function render() {
+            const q = QUESTIONS[currentIdx];
+            document.getElementById('progress').innerText = `第 ${currentIdx+1} / 18 题`;
+            let html = `<p class='text-lg font-bold mb-6'>${q.question}</p>`;
+            q.options_list.forEach(opt => {
+                html += `<button onclick="next('${opt.label}')" class='block w-full text-left p-4 mb-3 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition'>${opt.label}. ${opt.text}</button>`;
+            });
+            document.getElementById('quiz-container').innerHTML = html;
+        }
+
+        function next(label) {
+            const q = QUESTIONS[currentIdx];
+            const opt = q.options_list.find(o => o.label === label);
+            opt.personas.forEach(p => scores[p] = (scores[p] || 0) + 1);
+            currentIdx++;
+            if(currentIdx >= QUESTIONS.length) showResult();
+            else render();
+        }
+
+        function showResult() {
+            document.getElementById('quiz-view').classList.add('hidden');
+            document.getElementById('result-view').classList.remove('hidden');
+            const winner = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+            document.getElementById('result-content').innerHTML = `<h3 class='text-2xl font-bold text-indigo-800 mb-4'>${RESULT_TEXT[winner]}</h3>`;
+        }
+    </script>
+</body>
+</html>
